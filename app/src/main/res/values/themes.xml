@@ -17,6 +17,7 @@
     <item name="android:fontFamily">@font/poppins_regular</item>
   </style>
 
+  <!-- Pure AMOLED black so the system splash and AuraBlinkView are one continuous surface. -->
   <style name="Theme.Trinetra.Splash" parent="Theme.Trinetra">
     <item name="android:windowBackground">@color/amoled_black</item>
     <item name="android:statusBarColor">@color/amoled_black</item>

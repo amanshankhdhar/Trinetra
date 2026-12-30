@@ -5,9 +5,7 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.trinetra.live.databinding.ActivityMainBinding
 
-/**
- * Phase 1.5: dashboard shell. Version shown bottom-corner from BuildConfig.VERSION_NAME.
- */
+/** Dashboard shell. Installed build version shown bottom-corner from BuildConfig. */
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding

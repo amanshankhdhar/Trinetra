@@ -12,8 +12,8 @@ android {
         applicationId 'com.trinetra.live'
         minSdk 24
         targetSdk 34
-        versionCode 4
-        versionName "v0.1.1-polish"
+        versionCode 5
+        versionName "v0.1.2-polish"
     }
 
     buildTypes {
@@ -31,7 +31,7 @@ android {
     kotlinOptions { jvmTarget = '17' }
     buildFeatures {
         viewBinding true
-        buildConfig true   // needed for BuildConfig.VERSION_NAME
+        buildConfig true
     }
     lint {
         abortOnError false

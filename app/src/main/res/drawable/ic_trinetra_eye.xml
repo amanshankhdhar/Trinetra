@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- In-app logo: symmetrical white geometric eye + saffron diamond pupil + soft halo -->
+<!-- In-app logo, same sleek ratios as AuraBlinkView / launcher -->
 <vector
   xmlns:android="http://schemas.android.com/apk/res/android"
   android:width="100dp"
@@ -10,17 +10,17 @@
   <path
     android:fillAlpha="0.22"
     android:fillColor="#FFFF6B00"
-    android:pathData="M50,32 L68,50 L50,68 L32,50 Z"
+    android:pathData="M50,29.52 L65.87,50 L50,70.48 L34.13,50 Z"
   />
   <path
     android:pathData="M10,50 Q50,18 90,50 Q50,82 10,50 Z"
     android:strokeColor="#FFFFFFFF"
     android:strokeLineCap="round"
     android:strokeLineJoin="round"
-    android:strokeWidth="5"
+    android:strokeWidth="2.6"
   />
   <path
     android:fillColor="#FFFF6B00"
-    android:pathData="M50,40 L60,50 L50,60 L40,50 Z"
+    android:pathData="M50,37.2 L59.92,50 L50,62.8 L40.08,50 Z"
   />
 </vector>

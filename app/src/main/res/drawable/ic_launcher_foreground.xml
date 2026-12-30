@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- Adaptive-icon foreground: everything inside the 66dp safe zone of 108dp -->
+<!-- Sleek proportions matched to AuraBlinkView: stroke ~1/30 eye width, diamond 0.80/0.62 of apex, halo 1.6x @22% -->
 <vector
   xmlns:android="http://schemas.android.com/apk/res/android"
   android:width="108dp"
@@ -10,17 +10,17 @@
   <path
     android:fillAlpha="0.22"
     android:fillColor="#FFFF6B00"
-    android:pathData="M54,40 L68,54 L54,68 L40,54 Z"
+    android:pathData="M54,38.64 L65.9,54 L54,69.36 L42.1,54 Z"
   />
   <path
     android:pathData="M24,54 Q54,30 84,54 Q54,78 24,54 Z"
     android:strokeColor="#FFFFFFFF"
     android:strokeLineCap="round"
     android:strokeLineJoin="round"
-    android:strokeWidth="4"
+    android:strokeWidth="2"
   />
   <path
     android:fillColor="#FFFF6B00"
-    android:pathData="M54,45 L62.5,54 L54,63 L45.5,54 Z"
+    android:pathData="M54,44.4 L61.44,54 L54,63.6 L46.56,54 Z"
   />
 </vector>

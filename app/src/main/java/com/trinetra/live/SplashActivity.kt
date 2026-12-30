@@ -1,4 +1,3 @@
-
 package com.trinetra.live
 
 import android.annotation.SuppressLint
@@ -9,9 +8,9 @@ import androidx.appcompat.app.AppCompatActivity
 import com.trinetra.live.databinding.ActivitySplashBinding
 
 /**
- * Phase 1.5 premium splash (1.5 s). Optional intro sound: resolved by name at runtime
- * (R.raw.trinetra_intro) so the app builds & runs even when no audio file is present.
- * Ends with finish() + fade-to-black already done in the view -> no ghost under MainActivity.
+ * Phase 1.5 (v0.1.2-polish): 2100 ms AuraBlink sequence with a 650 ms hold, then a smooth
+ * 240 ms fade of the splash surface into MainActivity (no ghost views underneath).
+ * Optional intro audio resolved by name so the app builds/runs with or without the wav.
  */
 @SuppressLint("CustomSplashScreen")
 class SplashActivity : AppCompatActivity() {
@@ -26,7 +25,13 @@ class SplashActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         playIntroSound()
-        binding.auraBlink.onFinished = { openMain() }
+        binding.auraBlink.onFinished = {
+            binding.auraBlink.animate()
+                .alpha(0f)
+                .setDuration(240)
+                .withEndAction { openMain() }
+                .start()
+        }
         binding.auraBlink.start()
     }
 

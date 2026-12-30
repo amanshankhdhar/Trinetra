@@ -5,7 +5,7 @@ for spiritual gatherings, satsangs, kirtans and community events.
 
 - 100% Kotlin + traditional Android XML Views (no Jetpack Compose)
 - Obsidian dark UI #0B0D10 · Sacred Saffron #FF6B00 · crisp white #FFFFFF
-- Premium AMOLED-black "Aura Blink" splash (1.5 s, zero video files, optional intro sound)
+- Seamless AMOLED-black "Aura Blink" splash (2.1 s with 650 ms hold, optional intro sound)
 - Brand font: Poppins (OFL, Devanagari + Latin)
 - Single video engine: RootEncoder 2.8.2 (Apache-2.0, via JitPack)
 - NO Google login / OAuth / YouTube API — raw RTMPS + stream key only
@@ -60,13 +60,13 @@ compileSdk 35, targetSdk 34, build-tools 34.0.0.
     termux-wake-lock
     ./gradlew assembleDebug
     termux-setup-storage
-    cp app/build/outputs/apk/debug/app-debug.apk ~/storage/shared/Download/Trinetra-v0.1.1-polish.apk
+    cp app/build/outputs/apk/debug/app-debug.apk ~/storage/shared/Download/Trinetra-v0.1.2-polish.apk
 
 ## Going live — no login needed
 
 YouTube Studio (desktop mode) -> Go Live -> create stream (Unlisted for tests) -> enable
 Auto-start + Auto-stop -> copy Stream key. In Trinetra: GO LIVE -> allow perms -> paste
-rtmps://a.rtmps.youtube.com/live2/YOUR_KEY -> START LIVE. 1080p30 ~4.5 Mbps + 128 kbps AAC.
+rtmps://a.rtmps.youtube.com/live2/YOUR_KEY -> START LIVE. 1080p30 portrait ~4.5 Mbps + 128 kbps AAC.
 Tap preview to focus. Stream continues in background / screen-off (foreground service).
 Treat the stream key like a password.
 

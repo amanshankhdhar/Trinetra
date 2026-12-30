@@ -18,13 +18,14 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import com.trinetra.live.R
 import kotlin.math.min
+import kotlin.math.sin
 
 /**
- * Phase 1.5 premium "OPPO Games-style" splash, 1500 ms, pure AMOLED black, 3 beats:
- *  0.00-0.40  Energy Rise: saffron vertical beam rises over faint diamond grid
- *  0.40-0.75  Aura Blink Snap: eyelids snap shut + burst open, saffron shockwave ripple
- *  0.75-1.30  Slide & Wordmark: eye glides left + shrinks, TRINETRA fades/slides in beside it
- *  1.30-1.50  fade to black (so MainActivity crossfade has ZERO ghost underneath)
+ * Trinetra premium splash — 2100 ms on pure #000000, four beats:
+ *  0.00-0.45  saffron vertical energy rise + pulsing diamond grid
+ *  0.45-0.85  sharp Aura Blink snap + saffron shockwave ripple
+ *  0.85-1.45  eye glides left + TRINETRA wordmark fades/slides to full 1.0 alpha
+ *  1.45-2.10  650 ms hold of locked eye + wordmark (fade-to-Main handled by SplashActivity)
  * Zero per-frame allocations; paths built once at origin.
  */
 class AuraBlinkView @JvmOverloads constructor(
@@ -36,23 +37,24 @@ class AuraBlinkView @JvmOverloads constructor(
     var onFinished: (() -> Unit)? = null
 
     private companion object {
-        const val TOTAL = 1500f
-        const val BEAM_END = 400f
-        const val EYE_IN_START = 300f
+        const val TOTAL = 2100f
+        const val BEAM_END = 450f
+        const val GRID_FADE_END = 1000f
+        const val EYE_IN_START = 280f
         const val EYE_IN_END = 450f
-        const val CLOSE_START = 400f
-        const val CLOSE_END = 520f
-        const val OPEN_END = 750f
+        const val CLOSE_START = 450f
+        const val CLOSE_END = 580f
+        const val OPEN_END = 850f
         const val CLOSED = 0.05f
-        const val RIPPLE_START = 505f
-        const val RIPPLE_MS = 420f
-        const val SLIDE_START = 750f
-        const val SLIDE_END = 1150f
-        const val WORD_START = 820f
-        const val WORD_MS = 480f
-        const val FADE_START = 1300f
-        const val FADE_END = 1500f
+        const val RIPPLE_START = 560f
+        const val RIPPLE_MS = 520f
+        const val SLIDE_START = 850f
+        const val SLIDE_END = 1450f
+        const val WORD_START = 900f
+        const val WORD_MS = 550f
+        const val IGNITE_MS = 140f
         const val WORD = "TRINETRA"
+        val TWO_PI = (2.0 * Math.PI).toFloat()
     }
 
     private val density = resources.displayMetrics.density
@@ -190,51 +192,51 @@ class AuraBlinkView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         if (width == 0 || height == 0) return
-        val g = 1f - easeOut(clamp01((t - FADE_START) / (FADE_END - FADE_START)))
-        drawGrid(canvas, g)
-        drawBeam(canvas, g)
-        drawRipple(canvas, g)
-        drawEye(canvas, g)
-        drawWord(canvas, g)
+        drawGrid(canvas)
+        drawBeam(canvas)
+        drawRipple(canvas)
+        drawEye(canvas)
+        drawWord(canvas)
     }
 
-    private fun drawGrid(c: Canvas, g: Float) {
-        val a = easeOut(clamp01(t / BEAM_END)) * (1f - easeOut(clamp01((t - SLIDE_START) / 400f)))
-        gridPaint.alpha = (255 * 0.06f * a * g).toInt()
+    private fun drawGrid(c: Canvas) {
+        val rise = easeOut(clamp01(t / BEAM_END))
+        val pulse = 0.6f + 0.4f * sin(t * (TWO_PI / 240f))
+        val fade = 1f - easeOut(clamp01((t - BEAM_END) / (GRID_FADE_END - BEAM_END)))
+        gridPaint.alpha = (255 * 0.07f * rise * pulse * fade).toInt()
         if (gridPaint.alpha > 0) c.drawPath(gridPath, gridPaint)
     }
 
-    private fun drawBeam(c: Canvas, g: Float) {
+    private fun drawBeam(c: Canvas) {
         val rise = easeOut(clamp01(t / BEAM_END))
         val fade = 1f - easeOut(clamp01((t - SLIDE_START) / 400f))
-        val a = fade * g
-        if (a <= 0f) return
+        if (fade <= 0f) return
         c.save()
         c.scale(1f, rise, cx, cy)
-        beamGlow.alpha = (a * 90f).toInt()
+        beamGlow.alpha = (fade * 90f).toInt()
         c.drawRect(cx - dp(15f), cy - beamH, cx + dp(15f), cy + beamH, beamGlow)
-        beamCore.alpha = (a * 230f).toInt()
+        beamCore.alpha = (fade * 230f).toInt()
         c.drawRect(cx - dp(1.4f), cy - beamH, cx + dp(1.4f), cy + beamH, beamCore)
         c.restore()
     }
 
-    private fun drawRipple(c: Canvas, g: Float) {
+    private fun drawRipple(c: Canvas) {
         val p = clamp01((t - RIPPLE_START) / RIPPLE_MS)
         if (p <= 0f || p >= 1f) return
-        ripplePaint.alpha = ((1f - p) * 210f * g).toInt()
+        ripplePaint.alpha = ((1f - p) * 210f).toInt()
         ripplePaint.strokeWidth = dp(3f) * (1f - 0.6f * p)
         c.drawCircle(cx, cy, lerp(eyeHalfW * 0.6f, rippleMax, easeOut(p)), ripplePaint)
     }
 
-    private fun drawEye(c: Canvas, g: Float) {
+    private fun drawEye(c: Canvas) {
         val appear = easeOut(clamp01((t - EYE_IN_START) / (EYE_IN_END - EYE_IN_START)))
         if (appear <= 0f) return
         val slide = easeOut(clamp01((t - SLIDE_START) / (SLIDE_END - SLIDE_START)))
         val ex = lerp(cx, eyeFinalX, slide)
         val sc = lerp(1f, 0.6f, slide)
         val open = openFactor(t)
-        val ignite = openInterp.getInterpolation(clamp01((t - CLOSE_START) / 120f))
-        val alpha = (255 * appear * g).toInt()
+        val ignite = openInterp.getInterpolation(clamp01((t - CLOSE_START) / IGNITE_MS))
+        val alpha = (255 * appear).toInt()
         c.save()
         c.translate(ex, cy)
         c.scale(sc, sc * open)
@@ -252,10 +254,10 @@ class AuraBlinkView @JvmOverloads constructor(
         c.restore()
     }
 
-    private fun drawWord(c: Canvas, g: Float) {
+    private fun drawWord(c: Canvas) {
         val p = easeOut(clamp01((t - WORD_START) / WORD_MS))
         if (p <= 0f) return
-        wordPaint.alpha = (255 * p * g).toInt()
+        wordPaint.alpha = (255 * p).toInt()
         val dx = dp(24f) * (1f - p)
         c.drawText(WORD, wordX + dx, cy + wordSize * 0.35f, wordPaint)
     }
