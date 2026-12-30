@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<resources>
+  <color name="amoled_black">#FF000000</color>
+  <color name="obsidian">#FF0B0D10</color>
+  <color name="obsidian_raised">#FF12161D</color>
+  <color name="saffron">#FFFF6B00</color>
+  <color name="saffron_stroke">#33FF6B00</color>
+  <color name="white">#FFFFFFFF</color>
+  <color name="white_60">#99FFFFFF</color>
+  <color name="white_38">#61FFFFFF</color>
+</resources>

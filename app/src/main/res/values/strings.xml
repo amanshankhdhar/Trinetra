@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<resources>
+  <string name="app_name">Trinetra</string>
+  <string name="tagline">MULTICAM LIVE SWITCHER</string>
+  <string name="logo_desc">Trinetra eye logo</string>
+  <string name="splash_desc">Trinetra opening animation</string>
+  <string name="status_title">BUILD STATUS</string>
+  <string name="row1_label">SPLASH + OBSIDIAN THEME</string>
+  <string name="row1_value">READY ✓</string>
+  <string name="row2_label">YOUTUBE RTMP ENGINE</string>
+  <string name="row2_value">LIVE ✓</string>
+  <string name="row3_label">MULTI-PHONE CAMERAS</string>
+  <string name="row3_value">PHASE 2–3</string>
+  <string name="btn_next">GO LIVE → RTMP</string>
+  <string name="version_format">v%1$s · Phase 1 · Step 3 · GNU GPLv3</string>
+  <string name="stream_title">TRINETRA LIVE</string>
+  <string name="status_idle">IDLE</string>
+  <string name="url_hint">
+    rtmps://a.rtmps.youtube.com/live2/YOUR_STREAM_KEY
+  </string>
+  <string name="url_helper">
+    YouTube Studio → Go Live → copy the Stream key to the end of the URL
+  </string>
+  <string name="btn_start">START LIVE</string>
+  <string name="btn_stop">STOP</string>
+  <string name="btn_switch">SWITCH CAMERA</string>
+  <string name="live_badge">● LIVE</string>
+  <string name="bitrate_idle">0 kbps</string>
+  <string name="perm_needed">
+    Camera + Microphone permission is required to stream
+  </string>
+  <string name="invalid_url">Enter a valid rtmp:// or rtmps:// URL</string>
+  <string name="encoder_error">Encoder not supported on this device</string>
+  <string name="switch_error">
+    Camera switch failed (resolution unsupported)
+  </string>
+  <string name="auth_error">RTMP auth error — check your stream key</string>
+  <string name="notif_channel_name">Trinetra Live</string>
+  <string name="notif_title">Trinetra is LIVE</string>
+  <string name="notif_text">Streaming in background</string>
+  <string name="notif_stop">STOP</string>
+</resources>

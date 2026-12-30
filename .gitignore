@@ -1,0 +1,27 @@
+# Gradle
+.gradle/
+build/
+app/build/
+local.properties
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+captures/
+
+# Native / Kotlin tooling
+.externalNativeBuild/
+.cxx/
+.kotlin/
+
+# Binaries / artifacts (never commit; attached via GitHub Releases)
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Signing secrets
+*.jks
+*.keystore
+signing/
