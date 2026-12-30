@@ -1,0 +1,12 @@
+// Trinetra root build script. Groovy DSL chosen over .kts: no Kotlin script
+// compilation overhead -> faster, lower-RAM builds inside Termux.
+plugins {
+    id 'com.android.application' version '8.7.3' apply false
+    // Kotlin 2.2.20: reads metadata up to 2.3.0 (RootEncoder 2.8.2 = 2.2.0,
+    // its stdlib 2.3.21 = 2.3.0, coroutines 1.11.0 = 2.2.0). 2.0.21 was too old.
+    id 'org.jetbrains.kotlin.android' version '2.2.20' apply false
+}
+
+tasks.register('clean', Delete) {
+    delete rootProject.layout.buildDirectory
+}
