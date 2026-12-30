@@ -5,7 +5,7 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.trinetra.live.databinding.ActivityMainBinding
 
-/** Dashboard shell. Installed build version shown bottom-corner from BuildConfig. */
+/** Dashboard shell. Version bottom-corner; routes to YouTube live + Phase 2 link modes. */
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
@@ -16,8 +16,8 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         binding.tvVersion.text = BuildConfig.VERSION_NAME
-        binding.btnNext.setOnClickListener {
-            startActivity(Intent(this, StreamActivity::class.java))
-        }
+        binding.btnNext.setOnClickListener { startActivity(Intent(this, StreamActivity::class.java)) }
+        binding.btnCamera.setOnClickListener { startActivity(Intent(this, CameraSenderActivity::class.java)) }
+        binding.btnDirector.setOnClickListener { startActivity(Intent(this, DirectorActivity::class.java)) }
     }
 }

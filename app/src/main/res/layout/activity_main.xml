@@ -49,105 +49,11 @@
         android:textSize="11sp"
       />
 
-      <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        android:background="@drawable/bg_panel"
-        android:orientation="vertical"
-        android:padding="18dp"
-      >
-        <TextView
-          android:layout_width="wrap_content"
-          android:layout_height="wrap_content"
-          android:fontFamily="@font/poppins_semibold"
-          android:letterSpacing="0.25"
-          android:text="@string/status_title"
-          android:textColor="@color/saffron"
-          android:textSize="11sp"
-        />
-
-        <LinearLayout
-          android:layout_width="match_parent"
-          android:layout_height="wrap_content"
-          android:layout_marginTop="14dp"
-          android:orientation="horizontal"
-        >
-          <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:letterSpacing="0.08"
-            android:text="@string/row1_label"
-            android:textColor="@color/white_60"
-            android:textSize="12sp"
-          />
-          <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/poppins_semibold"
-            android:text="@string/row1_value"
-            android:textColor="@color/saffron"
-            android:textSize="12sp"
-          />
-        </LinearLayout>
-
-        <LinearLayout
-          android:layout_width="match_parent"
-          android:layout_height="wrap_content"
-          android:layout_marginTop="10dp"
-          android:orientation="horizontal"
-        >
-          <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:letterSpacing="0.08"
-            android:text="@string/row2_label"
-            android:textColor="@color/white_60"
-            android:textSize="12sp"
-          />
-          <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/poppins_semibold"
-            android:text="@string/row2_value"
-            android:textColor="@color/saffron"
-            android:textSize="12sp"
-          />
-        </LinearLayout>
-
-        <LinearLayout
-          android:layout_width="match_parent"
-          android:layout_height="wrap_content"
-          android:layout_marginTop="10dp"
-          android:orientation="horizontal"
-        >
-          <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:letterSpacing="0.08"
-            android:text="@string/row3_label"
-            android:textColor="@color/white_60"
-            android:textSize="12sp"
-          />
-          <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/poppins_semibold"
-            android:text="@string/row3_value"
-            android:textColor="@color/saffron"
-            android:textSize="12sp"
-          />
-        </LinearLayout>
-      </LinearLayout>
-
       <Button
         android:id="@+id/btnNext"
         android:layout_width="match_parent"
         android:layout_height="52dp"
-        android:layout_marginTop="28dp"
+        android:layout_marginTop="32dp"
         android:background="@drawable/bg_button_saffron"
         android:fontFamily="@font/poppins_semibold"
         android:letterSpacing="0.12"
@@ -155,6 +61,34 @@
         android:text="@string/btn_next"
         android:textColor="@color/obsidian"
         android:textSize="14sp"
+      />
+
+      <Button
+        android:id="@+id/btnCamera"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_button_outline"
+        android:fontFamily="@font/poppins_semibold"
+        android:letterSpacing="0.10"
+        android:stateListAnimator="@null"
+        android:text="@string/btn_camera"
+        android:textColor="@color/white"
+        android:textSize="13sp"
+      />
+
+      <Button
+        android:id="@+id/btnDirector"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_button_outline"
+        android:fontFamily="@font/poppins_semibold"
+        android:letterSpacing="0.10"
+        android:stateListAnimator="@null"
+        android:text="@string/btn_director"
+        android:textColor="@color/white"
+        android:textSize="13sp"
       />
     </LinearLayout>
   </ScrollView>

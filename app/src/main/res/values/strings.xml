@@ -10,9 +10,11 @@
   <string name="row2_label">YOUTUBE RTMP ENGINE</string>
   <string name="row2_value">LIVE ✓</string>
   <string name="row3_label">MULTI-PHONE CAMERAS</string>
-  <string name="row3_value">PHASE 2–3</string>
+  <string name="row3_value">PHASE 2</string>
   <string name="btn_next">GO LIVE → RTMP</string>
-  <string name="version_format">v%1$s · Phase 1 · Step 3 · GNU GPLv3</string>
+  <string name="btn_camera">CAMERA MODE (SENDER)</string>
+  <string name="btn_director">DIRECTOR MODE (RECEIVER)</string>
+  <string name="version_format">v%1$s · Phase 2 · GNU GPLv3</string>
   <string name="stream_title">TRINETRA LIVE</string>
   <string name="status_idle">IDLE</string>
   <string name="url_hint">
@@ -26,11 +28,11 @@
   <string name="btn_switch">SWITCH CAMERA</string>
   <string name="live_badge">● LIVE</string>
   <string name="bitrate_idle">0 kbps</string>
-  <string name="perm_needed">
-    Camera + Microphone permission is required to stream
+  <string name="perm_needed">Camera + Microphone permission is required</string>
+  <string name="invalid_url">Enter a valid value</string>
+  <string name="encoder_error">
+    Encoder / camera not supported on this device
   </string>
-  <string name="invalid_url">Enter a valid rtmp:// or rtmps:// URL</string>
-  <string name="encoder_error">Encoder not supported on this device</string>
   <string name="switch_error">
     Camera switch failed (resolution unsupported)
   </string>
@@ -39,4 +41,13 @@
   <string name="notif_title">Trinetra is LIVE</string>
   <string name="notif_text">Streaming in background</string>
   <string name="notif_stop">STOP</string>
+  <string name="sender_title">CAMERA (SENDER)</string>
+  <string name="sender_hint">
+    On the DIRECTOR phone, connect to this address (same Wi-Fi/hotspot):
+  </string>
+  <string name="director_title">DIRECTOR (RECEIVER)</string>
+  <string name="director_idle">Enter the sender IP and tap CONNECT</string>
+  <string name="director_connecting">Connecting to %1$s …</string>
+  <string name="ip_hint">192.168.x.x</string>
+  <string name="btn_connect">CONNECT</string>
 </resources>

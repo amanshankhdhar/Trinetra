@@ -5,21 +5,22 @@ for spiritual gatherings, satsangs, kirtans and community events.
 
 - 100% Kotlin + traditional Android XML Views (no Jetpack Compose)
 - Obsidian dark UI #0B0D10 · Sacred Saffron #FF6B00 · crisp white #FFFFFF
-- Seamless AMOLED-black "Aura Blink" splash (2.1 s with 650 ms hold, optional intro sound)
+- Seamless AMOLED-black "Aura Blink" splash (2.1 s, optional intro sound)
 - Brand font: Poppins (OFL, Devanagari + Latin)
 - Single video engine: RootEncoder 2.8.2 (Apache-2.0, via JitPack)
 - NO Google login / OAuth / YouTube API — raw RTMPS + stream key only
 - Background & screen-off streaming via foreground service + notification
+- Phase 2: local multi-phone camera link (MJPEG over Wi-Fi/hotspot, zero extra deps)
 - No ads, no accounts, no telemetry, no paywalls. Developed entirely on a phone (Termux + Acode).
 
 ## Roadmap
 
-| Phase | Scope                                                                       |
-| ----- | --------------------------------------------------------------------------- |
-| 1     | Termux APK build + splash + single-camera YouTube RTMP + background service |
-| 2     | Wi-Fi/hotspot multi-phone camera receiver                                   |
-| 3     | Live switching, primary audio lock & overlays                               |
-| 4     | PiP & thermal optimization                                                  |
+| Phase | Scope                                                                   |
+| ----- | ----------------------------------------------------------------------- |
+| 1     | Termux build + splash + single-camera YouTube RTMP + background service |
+| 2     | Wi-Fi/hotspot multi-phone camera link (MJPEG now; NSD + grid next)      |
+| 3     | Live switching, primary audio lock & overlays                           |
+| 4     | PiP & thermal optimization                                              |
 
 ## Build in Termux (ARM64, no PC)
 
@@ -60,19 +61,23 @@ compileSdk 35, targetSdk 34, build-tools 34.0.0.
     termux-wake-lock
     ./gradlew assembleDebug
     termux-setup-storage
-    cp app/build/outputs/apk/debug/app-debug.apk ~/storage/shared/Download/Trinetra-v0.1.2-polish.apk
+    cp app/build/outputs/apk/debug/app-debug.apk ~/storage/shared/Download/Trinetra-v0.2.0.apk
 
-## Going live — no login needed
+## Multi-phone link (Phase 2 Step 1)
 
-YouTube Studio (desktop mode) -> Go Live -> create stream (Unlisted for tests) -> enable
-Auto-start + Auto-stop -> copy Stream key. In Trinetra: GO LIVE -> allow perms -> paste
-rtmps://a.rtmps.youtube.com/live2/YOUR_KEY -> START LIVE. 1080p30 portrait ~4.5 Mbps + 128 kbps AAC.
-Tap preview to focus. Stream continues in background / screen-off (foreground service).
-Treat the stream key like a password.
+Same Wi-Fi/hotspot. Phone A: CAMERA MODE -> allow camera -> note http://IP:8080.
+Phone B: DIRECTOR MODE -> enter that IP -> CONNECT -> live preview.
+(Manual IP + landscape feed for now; NSD discovery + grid + orientation next.)
+
+## Going live (YouTube) — no login needed
+
+Studio (desktop mode) -> Go Live -> Unlisted + Auto-start/Auto-stop -> copy key ->
+rtmps://a.rtmps.youtube.com/live2/YOUR_KEY -> START LIVE. 1080p30 ~4.5 Mbps + 128 kbps AAC.
+Tap preview to focus. Stream continues in background / screen-off.
 
 ## Versioning
 
-versionCode +1 per build; versionName v0.1.x=Phase1 ... v1.0.0=final. Shown bottom-corner in app.
+versionCode +1 per build; v0.1.x P1 ... v1.0.0 final. Shown bottom-corner in app.
 
 ## License
 
