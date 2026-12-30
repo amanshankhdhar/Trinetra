@@ -61,13 +61,13 @@ compileSdk 35, targetSdk 34, build-tools 34.0.0.
     termux-wake-lock
     ./gradlew assembleDebug
     termux-setup-storage
-    cp app/build/outputs/apk/debug/app-debug.apk ~/storage/shared/Download/Trinetra-v0.2.0.apk
+    cp app/build/outputs/apk/debug/app-debug.apk ~/storage/shared/Download/Trinetra-v0.2.1.apk
 
-## Multi-phone link (Phase 2 Step 1)
+## Multi-phone link (Phase 2)
 
 Same Wi-Fi/hotspot. Phone A: CAMERA MODE -> allow camera -> note http://IP:8080.
-Phone B: DIRECTOR MODE -> enter that IP -> CONNECT -> live preview.
-(Manual IP + landscape feed for now; NSD discovery + grid + orientation next.)
+Phone B: DIRECTOR MODE -> enter IP or IP:8080 -> CONNECT -> LIVE FEED.
+(Manual IP now; NSD discovery + multi-grid next.)
 
 ## Going live (YouTube) — no login needed
 

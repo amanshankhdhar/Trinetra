@@ -48,6 +48,8 @@
   <string name="director_title">DIRECTOR (RECEIVER)</string>
   <string name="director_idle">Enter the sender IP and tap CONNECT</string>
   <string name="director_connecting">Connecting to %1$s …</string>
-  <string name="ip_hint">192.168.x.x</string>
+  <string name="director_live">LIVE FEED</string>
+  <string name="director_error">FEED ERROR — check IP / same network</string>
+  <string name="ip_hint">192.168.x.x or IP:8080</string>
   <string name="btn_connect">CONNECT</string>
 </resources>

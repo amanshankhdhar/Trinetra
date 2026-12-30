@@ -9,7 +9,7 @@
 
 ## Versioning rule (STRICT)
 
-- versionCode +1 every build/fix. Current: versionCode 6, versionName "v0.2.0".
+- versionCode +1 every build/fix. Current: versionCode 7, versionName "v0.2.1".
 - v0.1.x P1, v0.2.x P2, v0.3.x P3, v0.4.x P4, v1.0.0 final. Bump on every code output.
 - APK copy includes version; MainActivity shows BuildConfig.VERSION_NAME.
 
@@ -43,18 +43,18 @@
 - Background/screen-off: StreamService FGS camera|microphone; notif permission up-front + re-post on grant.
 - NO OAuth: raw RTMPS + stream key; Studio Auto-start/Auto-stop; Unlisted tests.
 
-## Phase 2 local multi-cam transport (KEY DECISION)
+## Phase 2 local multi-cam transport
 
-- Constraint: only ONE external video dep (RootEncoder) + standard AndroidX/WebRTC. NO RTMP/RTSP server dep.
-- Step 1: sender = platform Camera1 NV21 -> YuvImage JPEG -> embedded MJPEG HTTP (ServerSocket:8080).
-  director = WebView <img src=http://ip:8080/> (usesCleartextTraffic=true). Manual IP. Zero new deps.
-- Step 2 (next): NSD/mDNS auto-discovery + multi-camera grid. Step 3: orientation/quality + mix into RootEncoder.
-- WebRTC reserved as future low-latency upgrade (allowed by constraint).
+- Zero-new-dep MJPEG/HTTP: sender Camera1 NV21->YuvImage JPEG->ServerSocket:8080; director WebView.
+- v0.2.1 Director fix: normalize input (IP/IP:PORT/http://) so port never doubled; WebView
+  mixedContentMode=ALWAYS_ALLOW + loadDataWithBaseURL(same http origin) + manifest usesCleartextTraffic=true;
+  WebViewClient sets LIVE FEED / FEED ERROR (no stuck Connecting).
+- Step 2 next: NSD/mDNS auto-discovery + multi-camera grid. Step 3: orientation/quality + mix into RootEncoder.
 
 ## Splash (v0.1.2)
 
-- v31 system splash #000000 + transparent icon; AuraBlinkView 2100ms (rise/blink/slide/650ms hold);
-  SplashActivity 240ms view fade then Main fade_in; optional res/raw/trinetra_intro.wav via getIdentifier.
+- v31 system splash #000000 + transparent icon; AuraBlinkView 2100ms + 650ms hold; 240ms fade to Main.
+- Optional res/raw/trinetra_intro.wav via getIdentifier try-catch.
 
 ## Folder tree (Phase 2 Step 1)
 
@@ -85,8 +85,8 @@ Trinetra/
 
 ## Roadmap
 
-- Phase 1 + 1.5 DONE+verified (splash, 1080p RTMP, FGS, notification, icons, sound, versioning, repo).
-- Phase 2 Step 1 delivered (MJPEG manual-IP link). Step 2 NSD+grid. Step 3 mix/orientation.
+- Phase 1 + 1.5 DONE+verified.
+- Phase 2 Step 1 delivered + v0.2.1 Director WebView fix (test pending). Step 2 NSD+grid. Step 3 mix.
 - Phase 3: live switching, primary audio lock, overlays.
 - Phase 4: PiP + thermal optimization.
 
