@@ -9,9 +9,9 @@
 
 ## Versioning rule (STRICT)
 
-- versionCode +1 every build/fix. Current: versionCode 7, versionName "v0.2.1".
+- versionCode +1 every build/fix. Current: versionCode 8, versionName "v0.2.2".
 - v0.1.x P1, v0.2.x P2, v0.3.x P3, v0.4.x P4, v1.0.0 final. Bump on every code output.
-- APK copy includes version; MainActivity shows BuildConfig.VERSION_NAME.
+- APK copy includes version; MainActivity shows BuildConfig.VERSION_NAME bottom-corner.
 
 ## Termux command rule (STRICT)
 
@@ -35,28 +35,30 @@
 | RootEncoder          | com.github.pedroSG94.RootEncoder:library:2.8.2 |
 | Font                 | Poppins (OFL 1.1) res/font                     |
 
-## Streaming engine (YouTube)
+## YouTube engine (Phase 1, verified)
 
 - GenericStream + SurfaceView + startPreview(autoHandle=true) + release() in onDestroy.
-- prepareVideo(1920,1080,4500*1024,rotation=90); prepareAudio(44100,true,128*1024).
-- switch/tapToFocus/enableAutoFocus via (videoSource as Camera2Source).
-- Background/screen-off: StreamService FGS camera|microphone; notif permission up-front + re-post on grant.
+- prepareVideo(1920,1080,4500*1024, rotation=90); prepareAudio(44100,true,128*1024).
+- switch/tapToFocus/enableAutoFocus via (videoSource as Camera2Source); setReTries+reTry reconnect.
+- StreamService FGS camera|microphone (background/screen-off); notif permission up-front + re-post on grant.
 - NO OAuth: raw RTMPS + stream key; Studio Auto-start/Auto-stop; Unlisted tests.
 
-## Phase 2 local multi-cam transport
+## Phase 2 local multi-cam (zero new deps)
 
-- Zero-new-dep MJPEG/HTTP: sender Camera1 NV21->YuvImage JPEG->ServerSocket:8080; director WebView.
-- v0.2.1 Director fix: normalize input (IP/IP:PORT/http://) so port never doubled; WebView
-  mixedContentMode=ALWAYS_ALLOW + loadDataWithBaseURL(same http origin) + manifest usesCleartextTraffic=true;
-  WebViewClient sets LIVE FEED / FEED ERROR (no stuck Connecting).
-- Step 2 next: NSD/mDNS auto-discovery + multi-camera grid. Step 3: orientation/quality + mix into RootEncoder.
+- Transport: sender Camera1 NV21 -> YuvImage JPEG(q60, ~15fps, 640x480) -> MJPEG HTTP ServerSocket:8080.
+- Director: WebView <img> per feed; mixedContentMode ALWAYS_ALLOW + same-origin baseUrl + cleartext manifest;
+  normalize() accepts IP / IP:PORT / http:// (never doubles port).
+- Step 2 (v0.2.2): NSD/mDNS. Sender NsdAdvertiser registers _trinetra._tcp. (unique name w/ random suffix).
+  Director NsdScanner: discoverServices + single-resolve queue + WifiManager.MulticastLock; chips -> tap adds feed.
+  2x2 grid (4 cells), per-feed name label + ✕ remove; manual ADD fallback (some hotspots block multicast).
+- Step 3 next: orientation/quality + mix feeds into RootEncoder for YouTube (Phase 3 bridge).
 
-## Splash (v0.1.2)
+## Splash (v0.1.2, verified)
 
 - v31 system splash #000000 + transparent icon; AuraBlinkView 2100ms + 650ms hold; 240ms fade to Main.
-- Optional res/raw/trinetra_intro.wav via getIdentifier try-catch.
+- Optional res/raw/trinetra_intro.wav via getIdentifier try-catch. Unified sleek icon ratios.
 
-## Folder tree (Phase 2 Step 1)
+## Folder tree (Phase 2 Step 2)
 
 Trinetra/
 ├── LICENSE, README.md, PROJECT.md, AIMEMORY.md, .gitignore
@@ -70,14 +72,15 @@ Trinetra/
 ├── java/com/trinetra/live/
 │ ├── SplashActivity.kt, MainActivity.kt, StreamActivity.kt, StreamService.kt
 │ ├── CameraSenderActivity.kt, DirectorActivity.kt
-│ ├── net/NetUtil.kt
+│ ├── net/{NetUtil.kt, Nsd.kt}
 │ └── ui/AuraBlinkView.kt
 └── res/
 ├── anim/{tn_fade_in,tn_fade_out}.xml
 ├── drawable/{ic_trinetra_eye,ic_launcher_foreground,ic_stat_live,bg_panel,
 │ bg_button_saffron,bg_button_outline,bg_input,bg_badge_live}.xml
 ├── font/poppins_{regular,medium,semibold,bold}.ttf
-├── layout/{activity_splash,activity_main,activity_stream,activity_camera_sender,activity_director}.xml
+├── layout/{activity_splash,activity_main,activity_stream,
+│ activity_camera_sender,activity_director}.xml
 ├── mipmap-anydpi/ic_launcher.xml, mipmap-anydpi-v26/ic_launcher.xml
 ├── raw/trinetra_intro.wav
 ├── values/{colors,strings,themes}.xml
@@ -85,8 +88,9 @@ Trinetra/
 
 ## Roadmap
 
-- Phase 1 + 1.5 DONE+verified.
-- Phase 2 Step 1 delivered + v0.2.1 Director WebView fix (test pending). Step 2 NSD+grid. Step 3 mix.
+- Phase 1 + 1.5 DONE+verified (splash, 1080p RTMP, FGS, notification, icons, sound, repo).
+- Phase 2: Step 1 manual MJPEG link VERIFIED; Step 2 NSD + 2x2 grid delivered (test pending);
+  Step 3 orientation/quality + RootEncoder mixing.
 - Phase 3: live switching, primary audio lock, overlays.
 - Phase 4: PiP + thermal optimization.
 

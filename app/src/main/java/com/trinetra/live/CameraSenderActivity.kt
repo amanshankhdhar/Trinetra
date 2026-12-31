@@ -7,6 +7,7 @@ import android.graphics.ImageFormat
 import android.graphics.Rect
 import android.graphics.YuvImage
 import android.hardware.Camera
+import android.os.Build
 import android.os.Bundle
 import android.view.SurfaceHolder
 import android.widget.Toast
@@ -15,6 +16,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.trinetra.live.databinding.ActivityCameraSenderBinding
 import com.trinetra.live.net.NetUtil
+import com.trinetra.live.net.NsdAdvertiser
 import java.io.ByteArrayOutputStream
 import java.io.OutputStream
 import java.net.ServerSocket
@@ -22,9 +24,8 @@ import java.net.Socket
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
- * Phase 2 - Step 1: CAMERA (sender). Captures via platform Camera1 (NV21 preview),
- * JPEG-encodes frames and serves MJPEG over a tiny embedded HTTP server (ServerSocket).
- * Zero new dependencies. Director renders it in a WebView.
+ * Phase 2 - Step 2: CAMERA (sender). Camera1 NV21 -> JPEG -> embedded MJPEG HTTP (ServerSocket).
+ * Now also advertises via NSD/mDNS so the Director can auto-discover it (no typed IP).
  */
 @Suppress("DEPRECATION")
 class CameraSenderActivity : AppCompatActivity(), SurfaceHolder.Callback {
@@ -36,6 +37,7 @@ class CameraSenderActivity : AppCompatActivity(), SurfaceHolder.Callback {
     private var server: ServerSocket? = null
     private val clients = CopyOnWriteArrayList<Socket>()
     private var lastEncode = 0L
+    private var advertiser: NsdAdvertiser? = null
 
     private val permLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -47,12 +49,27 @@ class CameraSenderActivity : AppCompatActivity(), SurfaceHolder.Callback {
         binding = ActivityCameraSenderBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.tvSenderUrl.text = "http://${NetUtil.localIpv4()}:${NetUtil.PORT}"
+        binding.tvSenderNsd.text = getString(R.string.director_scanning)
         binding.surfaceView.holder.addCallback(this)
         startServer()
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-            // camera opened in surfaceCreated
-        } else {
+        startAdvertiser()
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             permLauncher.launch(Manifest.permission.CAMERA)
+        }
+    }
+
+    private fun startAdvertiser() {
+        val model = Build.MODEL.replace(Regex("[^A-Za-z0-9]"), "").take(10)
+        val name = "Trinetra-$model-${(100..999).random()}"
+        advertiser = NsdAdvertiser(this, name, NetUtil.PORT).apply {
+            onState = { registered ->
+                if (!isDestroyed) {
+                    binding.tvSenderNsd.text = if (registered.isNotEmpty())
+                        getString(R.string.sender_nsd_ok, registered)
+                    else getString(R.string.sender_nsd_fail)
+                }
+            }
+            start()
         }
     }
 
@@ -74,7 +91,6 @@ class CameraSenderActivity : AppCompatActivity(), SurfaceHolder.Callback {
         try {
             s.soTimeout = 5000
             val input = s.getInputStream().bufferedReader()
-            // consume HTTP request headers
             while (true) { val line = input.readLine() ?: break; if (line.isEmpty()) break }
             val out: OutputStream = s.getOutputStream()
             out.write(("HTTP/1.1 200 OK\r\nConnection: close\r\nCache-Control: no-cache\r\n" +
@@ -129,6 +145,7 @@ class CameraSenderActivity : AppCompatActivity(), SurfaceHolder.Callback {
     }
 
     override fun onDestroy() {
+        advertiser?.stop()
         running = false
         try { server?.close() } catch (_: Exception) {}
         clients.forEach { try { it.close() } catch (_: Exception) {} }
@@ -138,6 +155,5 @@ class CameraSenderActivity : AppCompatActivity(), SurfaceHolder.Callback {
         super.onDestroy()
     }
 
-    @SuppressLint("SetTextI18n")
     private fun toast(m: String) = Toast.makeText(this, m, Toast.LENGTH_LONG).show()
 }

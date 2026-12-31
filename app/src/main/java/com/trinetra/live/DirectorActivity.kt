@@ -1,29 +1,39 @@
 package com.trinetra.live
 
 import android.annotation.SuppressLint
-import android.graphics.Bitmap
 import android.os.Bundle
-import android.webkit.WebResourceError
-import android.webkit.WebResourceRequest
+import android.view.Gravity
+import android.view.View
 import android.webkit.WebSettings
 import android.webkit.WebView
-import android.webkit.WebViewClient
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.trinetra.live.databinding.ActivityDirectorBinding
 import com.trinetra.live.net.NetUtil
+import com.trinetra.live.net.NsdScanner
 
 /**
- * Phase 2 - Step 1 (v0.2.1 fix): DIRECTOR receiver.
- * Loads the sender's MJPEG http:// stream in a WebView exactly like Chrome:
- *  - normalizes input (IP / IP:PORT / http://IP:PORT) so the port is never doubled
- *  - mixedContentMode ALWAYS_ALLOW + same-origin baseUrl + manifest cleartext
- *  - WebViewClient updates status (no stuck "Connecting...")
+ * Phase 2 - Step 2: DIRECTOR (receiver).
+ * SCAN auto-discovers Trinetra senders (NSD/mDNS) -> tap a chip to add its feed.
+ * Manual IP add still works. Up to 4 MJPEG feeds in a 2x2 grid, each with name + remove.
  */
 class DirectorActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityDirectorBinding
+    private lateinit var scanner: NsdScanner
+    private val feeds = arrayOfNulls<Feed>(4)
+    private lateinit var cells: List<FrameLayout>
+    private val chipNames = mutableSetOf<String>()
+    private var scanning = false
+
+    private class Feed(val name: String, val url: String, val webView: WebView)
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,43 +41,132 @@ class DirectorActivity : AppCompatActivity() {
         binding = ActivityDirectorBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        val s = binding.webView.settings
-        s.javaScriptEnabled = false
-        s.loadWithOverviewMode = true
-        s.useWideViewPort = true
-        s.setSupportZoom(false)
-        s.cacheMode = WebSettings.LOAD_NO_CACHE
-        s.blockNetworkImage = false
-        // KEY FIX: allow http subresources inside the wrapper page (default NEVER_ALLOW blocks them).
-        s.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
-        binding.webView.setBackgroundColor(0xFF000000.toInt())
+        cells = listOf(binding.cell0, binding.cell1, binding.cell2, binding.cell3)
 
-        binding.webView.webViewClient = object : WebViewClient() {
-            override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
-                binding.tvDirectorStatus.text = getString(R.string.director_connecting, url ?: "")
-                binding.tvDirectorStatus.setTextColor(ContextCompat.getColor(this@DirectorActivity, R.color.white_60))
-            }
-            override fun onPageFinished(view: WebView?, url: String?) {
-                binding.tvDirectorStatus.text = getString(R.string.director_live)
-                binding.tvDirectorStatus.setTextColor(ContextCompat.getColor(this@DirectorActivity, R.color.saffron))
-            }
-            override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
-                if (request?.isForMainFrame == true) {
-                    binding.tvDirectorStatus.text = getString(R.string.director_error)
-                    binding.tvDirectorStatus.setTextColor(ContextCompat.getColor(this@DirectorActivity, R.color.saffron))
-                }
+        scanner = NsdScanner(this).apply {
+            onFound = { name, host, port -> addChip(name, host, port) }
+            onLost = { name -> removeChip(name) }
+            onScanState = { active ->
+                scanning = active
+                binding.btnScan.text = getString(if (active) R.string.btn_scan_stop else R.string.btn_scan)
             }
         }
 
+        binding.btnScan.setOnClickListener {
+            if (scanning) scanner.stop() else scanner.start()
+        }
         binding.btnConnect.setOnClickListener {
             val url = normalize(binding.etIp.text.toString())
             if (url == null) { toast(getString(R.string.invalid_url)); return@setOnClickListener }
-            val html = "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'></head>" +
-                "<body style='margin:0;background:#000'>" +
-                "<img src='$url' style='width:100%;height:auto;display:block'/></body></html>"
-            // baseUrl = same http origin -> img is same-origin (not mixed); cleartext allowed by manifest.
-            binding.webView.loadDataWithBaseURL(url, html, "text/html", "utf-8", null)
+            addFeed(binding.etIp.text.toString().trim(), url)
         }
+        updateStatus()
+    }
+
+    private fun addChip(name: String, host: String, port: Int) {
+        if (chipNames.contains(name)) return
+        chipNames.add(name)
+        val chip = Button(this).apply {
+            tag = name
+            text = "$name\n$host:$port"
+            isAllCaps = false
+            textSize = 11f
+            minHeight = 0
+            minimumHeight = 0
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            setBackgroundResource(R.drawable.bg_button_outline)
+            setTextColor(ContextCompat.getColor(context, R.color.white))
+            setOnClickListener { addFeed(name, "http://$host:$port/") }
+        }
+        val lp = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        lp.rightMargin = dp(8)
+        binding.chipRow.addView(chip, lp)
+    }
+
+    private fun removeChip(name: String) {
+        chipNames.remove(name)
+        for (i in 0 until binding.chipRow.childCount) {
+            val v = binding.chipRow.getChildAt(i)
+            if (v.tag == name) { binding.chipRow.removeViewAt(i); break }
+        }
+    }
+
+    private fun addFeed(name: String, url: String) {
+        if (feeds.any { it != null && it.url == url }) return
+        val slot = feeds.indexOfFirst { it == null }
+        if (slot == -1) { toast(getString(R.string.max_feeds)); return }
+
+        val cell = cells[slot]
+        val placeholder = cell.getChildAt(0) as TextView
+        placeholder.visibility = View.GONE
+
+        val wv = makeWebView(url)
+        cell.addView(wv, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+
+        val label = TextView(this).apply {
+            text = name
+            textSize = 10f
+            setTextColor(ContextCompat.getColor(context, R.color.white_60))
+            typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.poppins_medium)
+        }
+        val labelLp = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT)
+        labelLp.gravity = Gravity.BOTTOM or Gravity.START
+        labelLp.setMargins(dp(6), dp(6), dp(6), dp(6))
+        cell.addView(label, labelLp)
+
+        val remove = TextView(this).apply {
+            text = "✕"
+            textSize = 14f
+            setPadding(dp(10), dp(6), dp(10), dp(6))
+            setTextColor(ContextCompat.getColor(context, R.color.saffron))
+            setOnClickListener { removeFeed(slot) }
+        }
+        val removeLp = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT)
+        removeLp.gravity = Gravity.TOP or Gravity.END
+        cell.addView(remove, removeLp)
+
+        feeds[slot] = Feed(name, url, wv)
+        updateStatus()
+    }
+
+    private fun removeFeed(slot: Int) {
+        val f = feeds[slot] ?: return
+        val cell = cells[slot]
+        f.webView.stopLoading()
+        f.webView.destroy()
+        while (cell.childCount > 1) cell.removeViewAt(1)
+        (cell.getChildAt(0) as TextView).visibility = View.VISIBLE
+        feeds[slot] = null
+        updateStatus()
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun makeWebView(url: String): WebView {
+        val wv = WebView(this)
+        wv.settings.javaScriptEnabled = false
+        wv.settings.loadWithOverviewMode = true
+        wv.settings.useWideViewPort = true
+        wv.settings.cacheMode = WebSettings.LOAD_NO_CACHE
+        wv.settings.blockNetworkImage = false
+        wv.settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+        wv.setBackgroundColor(0xFF000000.toInt())
+        val html = "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'></head>" +
+            "<body style='margin:0;background:#000'>" +
+            "<img src='$url' style='width:100%;height:auto;display:block'/></body></html>"
+        wv.loadDataWithBaseURL(url, html, "text/html", "utf-8", null)
+        return wv
+    }
+
+    private fun updateStatus() {
+        val n = feeds.count { it != null }
+        binding.tvDirectorStatus.text = getString(R.string.feeds_count, n)
+        binding.tvDirectorStatus.setTextColor(ContextCompat.getColor(
+            this, if (n > 0) R.color.saffron else R.color.white_60))
     }
 
     /** Accepts "IP", "IP:PORT", "http(s)://IP:PORT/path". Never doubles the port. */
@@ -84,7 +183,8 @@ class DirectorActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        binding.webView.destroy()
+        scanner.stop()
+        for (i in feeds.indices) removeFeed(i)
         super.onDestroy()
     }
 

@@ -43,13 +43,23 @@
   <string name="notif_stop">STOP</string>
   <string name="sender_title">CAMERA (SENDER)</string>
   <string name="sender_hint">
-    On the DIRECTOR phone, connect to this address (same Wi-Fi/hotspot):
+    Director can SCAN for this camera automatically, or connect to:
+  </string>
+  <string name="sender_nsd_ok">DISCOVERABLE: %1$s</string>
+  <string name="sender_nsd_fail">
+    Auto-discovery unavailable — use manual IP
   </string>
   <string name="director_title">DIRECTOR (RECEIVER)</string>
-  <string name="director_idle">Enter the sender IP and tap CONNECT</string>
+  <string name="director_idle">Scan or add a sender IP</string>
   <string name="director_connecting">Connecting to %1$s …</string>
   <string name="director_live">LIVE FEED</string>
   <string name="director_error">FEED ERROR — check IP / same network</string>
+  <string name="director_scanning">STARTING DISCOVERY…</string>
   <string name="ip_hint">192.168.x.x or IP:8080</string>
-  <string name="btn_connect">CONNECT</string>
+  <string name="btn_connect">ADD</string>
+  <string name="btn_scan">SCAN FOR CAMERAS</string>
+  <string name="btn_scan_stop">STOP SCAN</string>
+  <string name="slot_empty">EMPTY</string>
+  <string name="max_feeds">Maximum 4 cameras</string>
+  <string name="feeds_count">FEEDS: %1$d/4</string>
 </resources>
