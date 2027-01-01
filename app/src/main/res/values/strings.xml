@@ -62,4 +62,8 @@
   <string name="slot_empty">EMPTY</string>
   <string name="max_feeds">Maximum 4 cameras</string>
   <string name="feeds_count">FEEDS: %1$d/4</string>
+  <string name="btn_go_live">LIVE → YOUTUBE (SELECT A TILE)</string>
+  <string name="btn_go_live_named">LIVE → %1$s</string>
+  <string name="no_selection">Select a camera tile first</string>
+  <string name="remote_title">WIRELESS LIVE</string>
 </resources>

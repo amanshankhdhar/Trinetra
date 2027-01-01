@@ -1,7 +1,6 @@
 package com.trinetra.live
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.pm.PackageManager
 import android.graphics.ImageFormat
 import android.graphics.Rect
@@ -24,11 +23,19 @@ import java.net.Socket
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
- * Phase 2 - Step 2: CAMERA (sender). Camera1 NV21 -> JPEG -> embedded MJPEG HTTP (ServerSocket).
- * Now also advertises via NSD/mDNS so the Director can auto-discover it (no typed IP).
+ * Phase 2 - Step 3: CAMERA sender. Frames are rotated 90° CW (NV21) BEFORE JPEG,
+ * so the wire format is UPRIGHT PORTRAIT 480x640 — Director cells render it correctly.
+ * Tuning knobs: CAP_W/CAP_H, FRAME_MS (~15 fps), JPEG_Q.
  */
 @Suppress("DEPRECATION")
 class CameraSenderActivity : AppCompatActivity(), SurfaceHolder.Callback {
+
+    private companion object {
+        const val CAP_W = 640
+        const val CAP_H = 480
+        const val FRAME_MS = 66L   // ~15 fps
+        const val JPEG_Q = 65
+    }
 
     private lateinit var binding: ActivityCameraSenderBinding
     private var camera: Camera? = null
@@ -38,6 +45,8 @@ class CameraSenderActivity : AppCompatActivity(), SurfaceHolder.Callback {
     private val clients = CopyOnWriteArrayList<Socket>()
     private var lastEncode = 0L
     private var advertiser: NsdAdvertiser? = null
+    private var rotated: ByteArray? = null
+    private val bos = ByteArrayOutputStream()
 
     private val permLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -102,18 +111,42 @@ class CameraSenderActivity : AppCompatActivity(), SurfaceHolder.Callback {
                 out.write(j)
                 out.write("\r\n".toByteArray())
                 out.flush()
-                Thread.sleep(66) // ~15 fps
+                Thread.sleep(FRAME_MS)
             }
         } catch (e: Exception) { /* client left */ } finally {
             clients.remove(s); try { s.close() } catch (_: Exception) {}
         }
     }
 
+    /** NV21 rotate 90° clockwise: (w,h) -> (h,w). Reuses one output buffer (no per-frame GC). */
+    private fun rotate90(src: ByteArray, w: Int, h: Int): ByteArray {
+        val size = w * h * 3 / 2
+        var out = rotated
+        if (out == null || out.size != size) { out = ByteArray(size); rotated = out }
+        var i = 0
+        for (x in 0 until w) {
+            for (y in h - 1 downTo 0) { out[i++] = src[y * w + x] }
+        }
+        val fs = w * h
+        var x = 0
+        while (x < w) {
+            var y = h / 2 - 1
+            while (y >= 0) {
+                val s = fs + y * w + x
+                out[i++] = src[s]      // V
+                out[i++] = src[s + 1]  // U
+                y--
+            }
+            x += 2
+        }
+        return out
+    }
+
     private fun openCamera() {
         try {
             val cam = Camera.open() ?: return
             val p = cam.parameters
-            val size = p.supportedPreviewSizes.firstOrNull { it.width == 640 && it.height == 480 }
+            val size = p.supportedPreviewSizes.firstOrNull { it.width == CAP_W && it.height == CAP_H }
                 ?: p.supportedPreviewSizes.first()
             p.setPreviewSize(size.width, size.height)
             p.previewFormat = ImageFormat.NV21
@@ -121,12 +154,13 @@ class CameraSenderActivity : AppCompatActivity(), SurfaceHolder.Callback {
             cam.setDisplayOrientation(90)
             cam.setPreviewCallback { data, c ->
                 val now = System.currentTimeMillis()
-                if (now - lastEncode < 66 || data == null) return@setPreviewCallback
+                if (now - lastEncode < FRAME_MS || data == null) return@setPreviewCallback
                 lastEncode = now
                 val ps = c.parameters.previewSize
-                val yuv = YuvImage(data, ImageFormat.NV21, ps.width, ps.height, null)
-                val bos = ByteArrayOutputStream()
-                yuv.compressToJpeg(Rect(0, 0, ps.width, ps.height), 60, bos)
+                val rot = rotate90(data, ps.width, ps.height)
+                val yuv = YuvImage(rot, ImageFormat.NV21, ps.height, ps.width, null)
+                bos.reset()
+                yuv.compressToJpeg(Rect(0, 0, ps.height, ps.width), JPEG_Q, bos)
                 latestJpeg = bos.toByteArray()
             }
             camera = cam

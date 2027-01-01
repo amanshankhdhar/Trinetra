@@ -10,7 +10,8 @@ for spiritual gatherings, satsangs, kirtans and community events.
 - Single video engine: RootEncoder 2.8.2 (Apache-2.0, via JitPack)
 - NO Google login / OAuth / YouTube API — raw RTMPS + stream key only
 - Background & screen-off streaming via foreground service + notification
-- Multi-phone cameras over Wi-Fi/hotspot: auto-discovery (mDNS) + 2x2 director grid, zero extra deps
+- Multi-phone cameras over Wi-Fi/hotspot: mDNS auto-discovery, 2x2 director grid,
+  upright portrait feeds, and wireless-camera → YouTube live bridge
 - No ads, no accounts, no telemetry, no paywalls. Developed entirely on a phone (Termux + Acode).
 
 ## Roadmap
@@ -18,7 +19,7 @@ for spiritual gatherings, satsangs, kirtans and community events.
 | Phase | Scope                                                                   |
 | ----- | ----------------------------------------------------------------------- |
 | 1     | Termux build + splash + single-camera YouTube RTMP + background service |
-| 2     | Multi-phone camera link: MJPEG + NSD discovery + 2x2 grid (mixing next) |
+| 2     | Multi-phone link: MJPEG + NSD + grid + wireless-camera YouTube bridge   |
 | 3     | Live switching, primary audio lock & overlays                           |
 | 4     | PiP & thermal optimization                                              |
 
@@ -61,20 +62,22 @@ compileSdk 35, targetSdk 34, build-tools 34.0.0.
     termux-wake-lock
     ./gradlew assembleDebug
     termux-setup-storage
-    cp app/build/outputs/apk/debug/app-debug.apk ~/storage/shared/Download/Trinetra-v0.2.2.apk
+    cp app/build/outputs/apk/debug/app-debug.apk ~/storage/shared/Download/Trinetra-v0.2.3.apk
 
 ## Multi-phone cameras (Phase 2)
 
-Same Wi-Fi/hotspot, same app version on all phones.
-Sender phones: CAMERA MODE -> shows "DISCOVERABLE: Trinetra-...".
-Director phone: DIRECTOR -> SCAN FOR CAMERAS -> tap a discovered chip -> feed appears in the 2x2 grid
-(up to 4). ✕ removes a feed. Manual IP + ADD works as fallback if a hotspot blocks mDNS.
+Same Wi-Fi/hotspot, SAME app version on all phones.
+Sender phones: CAMERA MODE -> "DISCOVERABLE: Trinetra-...". Frames are upright portrait.
+Director: SCAN -> tap chips to add feeds (2x2 grid, cover-fit). Tap a tile to SELECT it,
+then LIVE → YOUTUBE: paste rtmps://a.rtmps.youtube.com/live2/YOUR_KEY -> START LIVE.
+The selected wireless camera streams to YouTube (720x1280, ~15fps source); audio comes from
+the DIRECTOR phone's microphone. Stream continues in background / screen-off.
 
-## Going live (YouTube) — no login needed
+## Going live (local camera) — no login needed
 
 Studio (desktop mode) -> Go Live -> Unlisted + Auto-start/Auto-stop -> copy key ->
-rtmps://a.rtmps.youtube.com/live2/YOUR_KEY -> START LIVE. 1080p30 portrait ~4.5 Mbps + 128 kbps AAC.
-Tap preview to focus. Stream continues in background / screen-off. Treat the key like a password.
+GO LIVE → RTMP -> START LIVE. 1080p30 portrait ~4.5 Mbps + 128 kbps AAC. Tap preview to focus.
+Treat the stream key like a password.
 
 ## Versioning
 

@@ -203,4 +203,19 @@
       </FrameLayout>
     </LinearLayout>
   </LinearLayout>
+
+  <Button
+    android:id="@+id/btnGoLive"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:layout_margin="12dp"
+    android:background="@drawable/bg_button_saffron"
+    android:enabled="false"
+    android:fontFamily="@font/poppins_semibold"
+    android:letterSpacing="0.10"
+    android:stateListAnimator="@null"
+    android:text="@string/btn_go_live"
+    android:textColor="@color/obsidian"
+    android:textSize="13sp"
+  />
 </LinearLayout>
